@@ -1,3 +1,9 @@
+/*
+ * quadratic.h
+ *
+ *  Created on: 30/11/2026
+ *      Author: Daniel Cortizo
+ */
 #ifndef QUADRATIC_H_
 #define QUADRATIC_H_
 
