@@ -83,7 +83,7 @@ unsigned int Heap<T>::left(unsigned int pos) const {
 
 template <class T>
 unsigned int Heap<T>::right(unsigned int pos) const {
-	return ((2 * pos) + 1);
+	return ((2 * pos) + 2);
 }
 
 template <class T>
@@ -114,10 +114,10 @@ void Heap<T>::heapify(unsigned int pos) {
 	unsigned int ri = right(pos);
 	unsigned int min = pos;
 
-	if (le <= count && data[le] < data[min]) {
+	if (le < count && data[le] < data[min]) {
 		min = le;
 	}
-	if (ri <= count && data[ri] < data[min]) {
+	if (ri < count && data[ri] < data[min]) {
 		min = ri;
 	}
 
