@@ -8,3 +8,8 @@ Los cambios que puedes esperar son:
 el manejo de excepciones, 
 los casos de prueba, 
 los formatos de entrada y salida de algunas funciones.
+
+
+# Cambios
+
+No se envió al momento de la entrega el de splay, pero si se hizo y esta agregado aquí en el repo y también se hizo cambios en el heap por falta de dos unos 
