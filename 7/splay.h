@@ -5,301 +5,309 @@
  *  Author: Daniel Cortizo
  */
 
-#ifndef SPLAY_H
-#define SPLAY_H
+#ifndef SPLAY_H_
+#define SPLAY_H_
 
-#include <string>
-#include <sstream>
 #include <iostream>
+#include <sstream>
+#include <string>
 
 using namespace std;
 
 template <class T> class SplayTree;
 
 template <class T>
-class Node {
+class SplayNode {
 private:
-	T value;
-	Node *left, *right, *parent;
+    T elem;
+    SplayNode<T> *left_child;
+    SplayNode<T> *right_child;
+    SplayNode<T> *parent_node;
 
-	Node<T>* rot_right(Node<T>*);
-	Node<T>* rot_left(Node<T>*);
+    SplayNode<T>* rotateRight(SplayNode<T>*);
+    SplayNode<T>* rotateLeft(SplayNode<T>*);
 
 public:
-	Node(T);
-	Node(T, Node<T>*, Node<T>*, Node<T>*);
-	Node<T>* add(T);
-	Node<T>* find(T);
-	Node<T>* remove(T);
-	void inorder(stringstream&) const;
-	void preorder(stringstream&) const;
-	Node<T>* splay(Node<T>*, Node<T>*);
+    SplayNode(T);
+    SplayNode(T, SplayNode<T>*, SplayNode<T>*, SplayNode<T>*);
 
-	friend class SplayTree<T>;
+    SplayNode<T>* splayNode(SplayNode<T>*, SplayNode<T>*);
+    SplayNode<T>* insertNode(T);
+    SplayNode<T>* searchNode(T);
+    SplayNode<T>* deleteNode(T);
+
+    void traverseInorder(stringstream&, bool&) const;
+    void traversePreorder(stringstream&, bool&) const;
+
+    friend class SplayTree<T>;
 };
 
-
 template <class T>
-Node<T>::Node(T val, Node<T> *le, Node<T> *ri, Node<T> *p)
-	: value(val), left(le), right(ri), parent(p) {}
-
-
-template <class T>
-Node<T>::Node(T val) : value(val), left(0), right(0), parent(0) {}
-
-
-
-template <class T>
-Node<T>* Node<T>::find(T val) {
-	if (val == value) {
-		return this;
-	} else if (val < value) {
-		if (left != 0)
-			return left->find(val);
-		else
-			return this;
-	} else {
-		if (right != 0)
-			return right->find(val);
-		else
-			return this;
-	}
-}
-
-
-template <class T>
-Node<T>* Node<T>::add(T val) {
-	if (val < value) {
-		if (left != 0) {
-			return left->add(val);
-		} else {
-			left = new Node<T>(val, 0, 0, this);
-			return left;
-		}
-	} else {
-		if (right != 0) {
-			return right->add(val);
-		} else {
-			right = new Node<T>(val, 0, 0, this);
-			return right;
-		}
-	}
-}
-
-
-
-template <class T>
-Node<T>* Node<T>::remove(T val) {
-	Node<T> *old;
-	if (val < value) {
-		if (left != 0) {
-			if (left->value == val) {
-				old = left;
-				if (old->right != 0) {
-					old->right->parent = this;
-					left = old->right;
-				} else if (old->left != 0) {
-					old->left->parent = this;
-					left = old->left;
-				} else {
-					left = 0;
-				}
-				delete old;
-				return this;
-			} else {
-				return left->remove(val);
-			}
-		}
-	} else if (val > value) {
-		if (right != 0) {
-			if (right->value == val) {
-				old = right;
-				if (old->right != 0) {
-					old->right->parent = this;
-					right = old->right;
-				} else if (old->left != 0) {
-					old->left->parent = this;
-					right = old->left;
-				} else {
-					right = 0;
-				}
-				delete old;
-				return this;
-			} else {
-				return right->remove(val);
-			}
-		}
-	}
-	return this;
+SplayNode<T>::SplayNode(T num) {
+    elem = num;
+    left_child = 0;
+    right_child = 0;
+    parent_node = 0;
 }
 
 template <class T>
-Node<T>* Node<T>::rot_right(Node<T>* x) {
-	Node<T> *y = x->left;
-	x->left = y->right;
-	if (y->right)
-		y->right->parent = x;
-	y->right = x;
-	y->parent = x->parent;
-	x->parent = y;
-	if (y->parent) {
-		if (y->parent->left && y->parent->left->value == x->value)
-			y->parent->left = y;
-		else
-			y->parent->right = y;
-	}
-	return y;
+SplayNode<T>::SplayNode(T num, SplayNode<T> *l, SplayNode<T> *r, SplayNode<T> *p) {
+    elem = num;
+    left_child = l;
+    right_child = r;
+    parent_node = p;
 }
 
 template <class T>
-Node<T>* Node<T>::rot_left(Node<T>* x) {
-	Node<T> *y = x->right;
-	x->right = y->left;
-	if (y->left)
-		y->left->parent = x;
-	y->left = x;
-	y->parent = x->parent;
-	x->parent = y;
-	if (y->parent) {
-		if (y->parent->left && y->parent->left->value == x->value)
-			y->parent->left = y;
-		else
-			y->parent->right = y;
-	}
-	return y;
+SplayNode<T>* SplayNode<T>::rotateRight(SplayNode<T> *pivot) {
+    SplayNode<T> *child = pivot->left_child;
+    pivot->left_child = child->right_child;
+
+    if (child->right_child != 0) {
+        child->right_child->parent_node = pivot;
+    }
+
+    child->right_child = pivot;
+    child->parent_node = pivot->parent_node;
+    pivot->parent_node = child;
+
+    if (child->parent_node != 0) {
+        if (child->parent_node->left_child == pivot) {
+            child->parent_node->left_child = child;
+        } else {
+            child->parent_node->right_child = child;
+        }
+    }
+    return child;
 }
 
 template <class T>
-Node<T>* Node<T>::splay(Node<T>* root, Node<T>* x) {
-	while (x->parent != 0) {
-		if (x->parent->value == root->value) {
-			if (x->parent->left && x->parent->left->value == x->value) {
-				rot_right(x->parent);
-			} else {
-				rot_left(x->parent);
-			}
-		} else {
-			Node<T>* p = x->parent;
-			Node<T>* g = p->parent;
-			if (p->left && g->left &&
-				x->value == p->left->value && p->value == g->left->value) {
-				rot_right(g);
-				rot_right(p);
-			} else if (p->right && g->right &&
-				x->value == p->right->value && p->value == g->right->value) {
-				rot_left(g);
-				rot_left(p);
-			} else if (p->left && g->right &&
-				x->value == p->left->value && p->value == g->right->value) {
-				rot_right(p);
-				rot_left(g);
-			} else {
-				rot_left(p);
-				rot_right(g);
-			}
-		}
-	}
-	return x;
+SplayNode<T>* SplayNode<T>::rotateLeft(SplayNode<T> *pivot) {
+    SplayNode<T> *child = pivot->right_child;
+    pivot->right_child = child->left_child;
+
+    if (child->left_child != 0) {
+        child->left_child->parent_node = pivot;
+    }
+
+    child->left_child = pivot;
+    child->parent_node = pivot->parent_node;
+    pivot->parent_node = child;
+
+    if (child->parent_node != 0) {
+        if (child->parent_node->left_child == pivot) {
+            child->parent_node->left_child = child;
+        } else {
+            child->parent_node->right_child = child;
+        }
+    }
+    return child;
 }
 
 template <class T>
-void Node<T>::preorder(stringstream &aux) const {
-	aux << value;
-	if (left != 0) {
-		aux << " ";
-		left->preorder(aux);
-	}
-	if (right != 0) {
-		aux << " ";
-		right->preorder(aux);
-	}
+SplayNode<T>* SplayNode<T>::splayNode(SplayNode<T> *root_node, SplayNode<T> *curr) {
+    while (curr->parent_node != 0) {
+        SplayNode<T> *dad = curr->parent_node;
+
+        if (dad == root_node) {
+            if (dad->left_child == curr) {
+                rotateRight(dad);
+            } else {
+                rotateLeft(dad);
+            }
+        } else {
+            SplayNode<T> *grand = dad->parent_node;
+            bool currIsLeft = (dad->left_child == curr);
+            bool dadIsLeft = (grand->left_child == dad);
+
+            if (currIsLeft && dadIsLeft) {
+                rotateRight(grand);
+                rotateRight(dad);
+            } else if (!currIsLeft && !dadIsLeft) {
+                rotateLeft(grand);
+                rotateLeft(dad);
+            } else if (currIsLeft && !dadIsLeft) {
+                rotateRight(dad);
+                rotateLeft(grand);
+            } else {
+                rotateLeft(dad);
+                rotateRight(grand);
+            }
+        }
+    }
+    return curr;
 }
 
 template <class T>
-void Node<T>::inorder(stringstream &aux) const {
-	if (left != 0) {
-		left->inorder(aux);
-	}
-	if (aux.tellp() != 1) {
-		aux << " ";
-	}
-	aux << value;
-	if (right != 0) {
-		right->inorder(aux);
-	}
+SplayNode<T>* SplayNode<T>::insertNode(T num) {
+    if (num < elem) {
+        if (left_child == 0) {
+            left_child = new SplayNode<T>(num, 0, 0, this);
+            return left_child;
+        }
+        return left_child->insertNode(num);
+    } else {
+        if (right_child == 0) {
+            right_child = new SplayNode<T>(num, 0, 0, this);
+            return right_child;
+        }
+        return right_child->insertNode(num);
+    }
 }
 
+template <class T>
+SplayNode<T>* SplayNode<T>::searchNode(T num) {
+    if (num < elem && left_child != 0) {
+        return left_child->searchNode(num);
+    }
+    if (num > elem && right_child != 0) {
+        return right_child->searchNode(num);
+    }
+    return this;
+}
 
+template <class T>
+SplayNode<T>* SplayNode<T>::deleteNode(T num) {
+    SplayNode<T> *target = 0;
+    SplayNode<T> *replacement = 0;
+
+    if (num < elem && left_child != 0) {
+        if (left_child->elem == num) {
+            target = left_child;
+            if (target->right_child != 0) {
+                replacement = target->right_child;
+                replacement->parent_node = this;
+            } else if (target->left_child != 0) {
+                replacement = target->left_child;
+                replacement->parent_node = this;
+            }
+            left_child = replacement;
+            delete target;
+            return this;
+        }
+        return left_child->deleteNode(num);
+    }
+
+    if (num > elem && right_child != 0) {
+        if (right_child->elem == num) {
+            target = right_child;
+            if (target->right_child != 0) {
+                replacement = target->right_child;
+                replacement->parent_node = this;
+            } else if (target->left_child != 0) {
+                replacement = target->left_child;
+                replacement->parent_node = this;
+            }
+            right_child = replacement;
+            delete target;
+            return this;
+        }
+        return right_child->deleteNode(num);
+    }
+
+    return this;
+}
+
+template <class T>
+void SplayNode<T>::traverseInorder(stringstream &out, bool &first) const {
+    if (left_child != 0) {
+        left_child->traverseInorder(out, first);
+    }
+    if (!first) {
+        out << " ";
+    }
+    out << elem;
+    first = false;
+    if (right_child != 0) {
+        right_child->traverseInorder(out, first);
+    }
+}
+
+template <class T>
+void SplayNode<T>::traversePreorder(stringstream &out, bool &first) const {
+    if (!first) {
+        out << " ";
+    }
+    out << elem;
+    first = false;
+    if (left_child != 0) {
+        left_child->traversePreorder(out, first);
+    }
+    if (right_child != 0) {
+        right_child->traversePreorder(out, first);
+    }
+}
 
 template <class T>
 class SplayTree {
 private:
-	Node<T> *root;
+    SplayNode<T> *tree_root;
 
 public:
-	SplayTree();
-	void add(T);
-	bool find(T);
-	void remove(T);
-	string inorder() const;
-	string preorder() const;
+    SplayTree();
+    bool find(T);
+    void add(T);
+    void remove(T);
+    string inorder() const;
+    string preorder() const;
 };
 
 template <class T>
-SplayTree<T>::SplayTree() : root(0) {}
-
-template <class T>
-void SplayTree<T>::add(T val) {
-	if (root != 0) {
-		Node<T>* added = root->add(val);
-		root = root->splay(root, added);
-	} else {
-		root = new Node<T>(val);
-	}
+SplayTree<T>::SplayTree() {
+    tree_root = 0;
 }
 
 template <class T>
-void SplayTree<T>::remove(T val) {
-	if (root != 0) {
-		Node<T>* p = root->remove(val);
-		root = root->splay(root, p);
-	}
+bool SplayTree<T>::find(T num) {
+    if (tree_root == 0) {
+        return false;
+    }
+    SplayNode<T> *nodeFound = tree_root->searchNode(num);
+    tree_root = tree_root->splayNode(tree_root, nodeFound);
+    return (tree_root->elem == num);
 }
 
 template <class T>
-bool SplayTree<T>::find(T val) {
-	if (root != 0) {
-		Node<T>* found = root->find(val);
-		root = root->splay(root, found);
-		return (root->value == val);
-	}
-	return false;
+void SplayTree<T>::add(T num) {
+    if (tree_root == 0) {
+        tree_root = new SplayNode<T>(num);
+        return;
+    }
+    SplayNode<T> *inserted = tree_root->insertNode(num);
+    tree_root = tree_root->splayNode(tree_root, inserted);
 }
 
 template <class T>
-string SplayTree<T>::preorder() const {
-	stringstream aux;
-
-	aux << "[";
-	if (root != 0) {
-		root->preorder(aux);
-	}
-	aux << "]";
-	return aux.str();
+void SplayTree<T>::remove(T num) {
+    if (tree_root == 0) {
+        return;
+    }
+    SplayNode<T> *parentRef = tree_root->deleteNode(num);
+    tree_root = tree_root->splayNode(tree_root, parentRef);
 }
 
 template <class T>
 string SplayTree<T>::inorder() const {
-	stringstream aux;
-
-	aux << "[";
-	if (root != 0) {
-		root->inorder(aux);
-	}
-	aux << "]";
-	return aux.str();
+    stringstream out;
+    out << "[";
+    if (tree_root != 0) {
+        bool first = true;
+        tree_root->traverseInorder(out, first);
+    }
+    out << "]";
+    return out.str();
 }
 
+template <class T>
+string SplayTree<T>::preorder() const {
+    stringstream out;
+    out << "[";
+    if (tree_root != 0) {
+        bool first = true;
+        tree_root->traversePreorder(out, first);
+    }
+    out << "]";
+    return out.str();
+}
 
-
-#endif
+#endif /* SPLAY_H_ */
